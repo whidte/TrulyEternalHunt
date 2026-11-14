@@ -1,4 +1,4 @@
-# 真正永恒的狩猎 / Truly Eternal Hunt
+# 真正永恒的伙伴：饰品宠物兼容 / Truly Eternal Hunt(compatible with accessory pets)
 
 让宠物类物品的加成改用 **真正永恒的伙伴（Truly Best Friends, TBF）** 的收录记录来判定「谁算我的宠物」。
 
