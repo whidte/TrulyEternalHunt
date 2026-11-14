@@ -1,11 +1,11 @@
-# 真正永恒的伙伴：饰品宠物兼容 / Truly Eternal Hunt(compatible with accessory pets)
+# 真正永恒的伙伴：饰品宠物兼容 / Truly Eternal Hunt (compatible with accessory pets)
 
-让宠物类物品的加成改用 **真正永恒的伙伴（Truly Best Friends, TBF）** 的收录记录来判定「谁算我的宠物」。
+让宠物类物品的加成改用 **Truly Best Friends（TBF，下称真正永恒的伙伴）** 的收录记录来判定「谁算我的宠物」。
 
 - 1.21.1 / NeoForge：`enigmaticlegacyplus:sanguinary_handbook`（Enigmatic Legacy+ 1.0.0+，可选）、`relics:hunting_belt`（Relics 0.12.10+，可选）、`dream_relics:royal_crown` 等（Dream Relics 1.0.3+，可选）
 - 1.20.1 / Forge 版本在 `master` 分支。
 
-三个联动目标都是**可选**且互相独立的，只装其中之一时只有对应的那部分生效；都装上就三部分同时生效。唯一的硬前置是「真正永恒的伙伴」。
+三个联动目标都是**可选**且互相独立的，只装其中之一时只有对应的那部分生效；都装上就三部分同时生效。唯一的硬前置是 Truly Best Friends（TBF）。
 
 Curios 也不是硬前置（`type="optional"`，版本范围写成 `[0,)`）：只有 Dream Relics 那一层会直接调用 Curios，其余饰品栏判定都发生在 EL+ / Relics 内部，由它们自己去要求 Curios。这样即使你装的 Curios 版本与某个模组的期望不符，也不会因为本模组而卡在启动界面。
 
