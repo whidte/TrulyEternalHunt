@@ -1,11 +1,11 @@
-# 真正永恒的狩猎 / Truly Eternal Hunt
+# 真正永恒的伙伴：饰品宠物兼容 / Truly Eternal Hunt (compatible with accessory pets)
 
-让宠物类物品的加成改用 **真正永恒的伙伴（Truly Best Friends, TBF）** 的收录记录来判定「谁算我的宠物」。
+让宠物类物品的加成改用 **Truly Best Friends（TBF，下称真正永恒的伙伴）** 的收录记录来判定「谁算我的宠物」。
 
 - 1.20.1 / Forge：`enigmaticaddons:sanguinary_handbook`（Enigmatic Addons 1.2.6+，可选）、`relics:hunter_belt`（Relics 0.8.0+，可选）、`dream_relics:royal_crown` 等（Dream Relics 1.0.3+，可选）
 - 1.21.1 / NeoForge 版本在 `1.21.1` 分支。
 
-三个联动目标都是**可选**且互相独立的，只装其中之一时只有对应的那部分生效；都装上就三部分同时生效。唯一的硬前置是「真正永恒的伙伴」。
+三个联动目标都是**可选**且互相独立的，只装其中之一时只有对应的那部分生效；都装上就三部分同时生效。唯一的硬前置是 Truly Best Friends（TBF）。
 
 ## 血腥狩猎手册
 
