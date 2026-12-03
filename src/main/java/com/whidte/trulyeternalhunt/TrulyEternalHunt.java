@@ -1,6 +1,7 @@
 package com.whidte.trulyeternalhunt;
 
 import com.mojang.logging.LogUtils;
+import com.whidte.trulyeternalhunt.compat.EchoWarriorCompat;
 import com.whidte.trulyeternalhunt.config.Config;
 import com.whidte.trulyeternalhunt.event.DreamRelicsCrownEvents;
 import com.whidte.trulyeternalhunt.event.DreamRelicsCurioEvents;
@@ -26,7 +27,9 @@ import org.slf4j.Logger;
  *   <li>Enigmatic Legacy+ Sanguinary Hunting Handbook ({@code enigmaticlegacyplus:sanguinary_handbook}), when EL+ is installed;</li>
  *   <li>Relics Hunting Belt ({@code relics:hunting_belt}) and the pet bone, when Relics is installed;</li>
  *   <li>Dream Relics player-only trinkets, plus the Royal Crown ({@code dream_relics:royal_crown}) whose
- *       tamed-animal rule becomes a TBF rule, when Dream Relics is installed.</li>
+ *       tamed-animal rule becomes a TBF rule, when Dream Relics is installed;</li>
+ *   <li>Echo Warrior heroes, treated as the summoning player's companions for the numeric effects above
+ *       (never for the pet bone / revive lock, which need TBF to own the pet's lifecycle).</li>
  * </ul>
  *
  * <p>All integrations are optional and completely independent: no target mod is required, and
@@ -47,6 +50,8 @@ public final class TrulyEternalHunt {
     public static final String DREAM_RELICS = "dream_relics";
     /** Mod id of Curios, which Dream Relics uses to find the worn trinket. */
     public static final String CURIOS = "curios";
+    /** Mod id of Echo Warrior (numeric-only soft integration for its summoned heroes). */
+    public static final String ECHO_WARRIOR = "echo_warrior";
 
     public TrulyEternalHunt(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -88,6 +93,16 @@ public final class TrulyEternalHunt {
         if (!handbook && !relics && !dreamRelics) {
             LOGGER.warn("[Truly Eternal Hunt] None of {}, {} or {} is installed, so this mod has nothing to do.",
                     ENIGMATIC_LEGACY_PLUS, RELICS, DREAM_RELICS);
+        }
+
+        // Echo Warrior needs no handler of its own: it only widens the pet checks above.
+        boolean echoWarrior = ModList.get().isLoaded(ECHO_WARRIOR);
+        EchoWarriorCompat.setInstalled(echoWarrior);
+        if (echoWarrior) {
+            LOGGER.info("[Truly Eternal Hunt] Echo Warrior heroes now count as companions for the numeric integrations.");
+        } else {
+            LOGGER.info("[Truly Eternal Hunt] {} is not installed; Echo Warrior integration stays off.",
+                    ECHO_WARRIOR);
         }
     }
 }

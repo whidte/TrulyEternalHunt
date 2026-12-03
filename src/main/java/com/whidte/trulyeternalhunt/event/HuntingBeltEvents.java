@@ -50,9 +50,12 @@ public final class HuntingBeltEvents {
         return Config.REPLACE_VANILLA_RULE.get();
     }
 
-    /** The pet set the belt should see: TBF-only when replacing, TBF + vanilla pets when additive. */
+    /**
+     * The pet set the belt should see: TBF records plus Echo Warrior heroes when replacing,
+     * everything vanilla already sees when additive.
+     */
     private static Predicate<LivingEntity> petsOf(ServerPlayer owner) {
-        Predicate<LivingEntity> tbf = candidate -> TbfPets.isTbfPetOf(owner, candidate);
+        Predicate<LivingEntity> tbf = candidate -> TbfPets.isCompanionOf(owner, candidate);
         if (replaceVanilla()) {
             return tbf;
         }
@@ -92,7 +95,7 @@ public final class HuntingBeltEvents {
             return;
         }
         ServerPlayer owner = TbfPets.findOwner(level, pet);
-        if (owner == null || !TbfPets.isTbfPetOf(owner, pet)) {
+        if (owner == null || !TbfPets.isCompanionOf(owner, pet)) {
             return;
         }
         if (!replaceVanilla() && HuntingBeltCompat.originalCovers(owner, pet)) {
@@ -180,7 +183,7 @@ public final class HuntingBeltEvents {
             return;
         }
         ServerPlayer owner = TbfPets.findOwner(level, pet);
-        if (owner == null || !TbfPets.isTbfPetOf(owner, pet)) {
+        if (owner == null || !TbfPets.isCompanionOf(owner, pet)) {
             return;
         }
         if (HuntingBeltCompat.originalCovers(owner, pet)) {
@@ -203,6 +206,8 @@ public final class HuntingBeltEvents {
             return;
         }
         ServerPlayer owner = TbfPets.findOwner(level, pet);
+        // Strict TBF records only: Echo Warrior heroes are intentionally excluded here, because a
+        // pet bone assumes TBF owns the pet's death and revive. Their vanilla bone drop is left alone.
         if (owner == null || !TbfPets.isTbfPetOf(owner, pet)) {
             return;
         }

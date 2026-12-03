@@ -2,6 +2,7 @@ package com.whidte.trulyeternalhunt.event;
 
 import com.whidte.trulyeternalhunt.TrulyEternalHunt;
 import com.whidte.trulyeternalhunt.compat.DreamRelicsCompat;
+import com.whidte.trulyeternalhunt.compat.EchoWarriorCompat;
 import com.whidte.trulyeternalhunt.compat.TbfPets;
 import com.whidte.trulyeternalhunt.config.Config;
 import com.whidte.trulybestfriends.trulybestfriends;
@@ -148,8 +149,10 @@ public final class DreamRelicsCrownEvents {
         if (scale == null) {
             return;
         }
-        if (!trulybestfriends.isTrackedPet(pet.getUUID()) && !scale.hasModifier(DreamRelicsCompat.CROWN_SIZE_MODIFIER)) {
-            // Neither a TBF pet nor currently scaled: nothing to do for ordinary mobs.
+        if (!trulybestfriends.isTrackedPet(pet.getUUID())
+                && !EchoWarriorCompat.isEchoWarrior(pet)
+                && !scale.hasModifier(DreamRelicsCompat.CROWN_SIZE_MODIFIER)) {
+            // Neither a TBF pet, nor an Echo Warrior hero, nor currently scaled: nothing to do.
             return;
         }
         ServerPlayer owner = TbfPets.findOwner(level, pet);

@@ -2,10 +2,10 @@
 
 让宠物类物品的加成改用 **Truly Best Friends（TBF，下称真正永恒的伙伴）** 的收录记录来判定「谁算我的宠物」。
 
-- 1.21.1 / NeoForge：`enigmaticlegacyplus:sanguinary_handbook`（Enigmatic Legacy+ 1.0.0+，可选）、`relics:hunting_belt`（Relics 0.12.10+，可选）、`dream_relics:royal_crown` 等（Dream Relics 1.0.3+，可选）
+- 1.21.1 / NeoForge：`enigmaticlegacyplus:sanguinary_handbook`（Enigmatic Legacy+ 1.0.0+，可选）、`relics:hunting_belt`（Relics 0.12.10+，可选）、`dream_relics:royal_crown` 等（Dream Relics 1.0.3+，可选）、Echo Warrior 的英灵（`echo_warrior`，可选，只做数值）
 - 1.20.1 / Forge 版本在 `master` 分支。
 
-三个联动目标都是**可选**且互相独立的，只装其中之一时只有对应的那部分生效；都装上就三部分同时生效。唯一的硬前置是 Truly Best Friends（TBF）。
+三个饰品联动目标都是**可选**且互相独立的，只装其中之一时只有对应的那部分生效；都装上就三部分同时生效。Echo Warrior 是第四条独立线路，只管数值，见下文。唯一的硬前置是 Truly Best Friends（TBF）。
 
 Curios 也不是硬前置（`type="optional"`，版本范围写成 `[0,)`）：只有 Dream Relics 那一层会直接调用 Curios，其余饰品栏判定都发生在 EL+ / Relics 内部，由它们自己去要求 Curios。这样即使你装的 Curios 版本与某个模组的期望不符，也不会因为本模组而卡在启动界面。
 
@@ -98,6 +98,35 @@ TBF 宠物掉骨时会先在它的快照里写入复活锁（`TBF_ReviveLocked`�
 
 粒子与音效照旧省略，它们只影响观感。
 
+## Echo Warrior（只做数值）
+
+安装 Echo Warrior（`echo_warrior`，1.21.1 / NeoForge）后可选启用，开关 `enableEchoWarrior`（默认开）。它把**英灵算作召唤者的伙伴**，仅限数值类效果：
+
+| 效果 | 是否对英灵生效 |
+| --- | --- |
+| 血腥狩猎手册：宠物攻击伤害、攻速/移速 | 是 |
+| 猎手腰带：兽群伤害、领袖减伤（统计半径内英灵）、兽群经验 | 是 |
+| 王室之冠：减伤、增伤、体型 | 是 |
+| 宠物骨：掉骨、TBF 复活锁、骨头复活、击杀充能 | **否** |
+| TBF 的治疗 / 复活 | **否**（Echo Warrior 自己就拒绝这两项） |
+
+### 为什么不用 TBF 记录判定
+
+英灵在 TBF 列表里是**展示镜像**，不是 TBF 拥有的宠物：
+
+- 镜像文件是 `<world>/trulybestfriends/<主人UUID>/<entryId>.nbt`，`entryId` 由「召唤器 + 遗物」的绑定推导，**不是**活体实体的 UUID；英灵每次召唤/重建都会换实体 UUID；
+- Echo Warrior 的生命周期（燃料、绑定代次、遣散、重新召唤）才是权威，TBF 只负责显示；
+- Echo Warrior 显式拒绝 TBF 用快照重建英灵（`PetEntitySnapshot.restore(...)` 对它返回 null），并禁用 TBF 对英灵的治疗。
+
+所以本模组不用文件判定，而是直接看 Echo Warrior 自己的公开接口（`EchoWarriorEntity` 系列，1.21.1 在 `compat.entity` 包里带版本后缀）：实体实现了这个接口、且当前控制者是该玩家，就算该玩家的伙伴。**没有编译期依赖**（按版本探测几个接口名，不需要把 Echo Warrior 的 jar 放进 `libs/`），也没有 Mixin；接口名全都探测不到时，退回「`echo_warrior:*_echo` + 有主人」的兜底。
+
+### 两点要知道
+
+- **归属看 Echo Warrior 的绑定，不看 TBF 列表。** 在 TBF 里「取消追踪」一个英灵，不会关掉这些加成；只有解除绑定/换控制者才会。
+- **宠物骨相关一律不碰。** 英灵死亡时若装了 Relics，掉骨与复活仍走 Relics 原版（复制体、新 UUID），本模组不介入、不写复活锁、不给骨头充能；没装 Relics 时按 Echo Warrior 自己的遣散/重召规则。
+
+一个顺带修复：1.21.1 的英灵实体本身是 `TamableAnimal` 且主人就是召唤者，所以 Relics 腰带与 Dream Relics 王冠的**原版**判定本来覆盖它。默认 `replaceVanillaRule=true` 会把这份加成「除回去」之后按新规则重算，而在加入这条兼容之前新规则认不出英灵 —— 表现为「装了本模组，英灵反而没加成了」。现在它们重新走「除回 + 按新规则重算」，数值与原来一致；手册那边则因为 EL+ 自己的 `hasCurio` 查不到普通书本，原本就没生效，这次才第一次真正吃到。
+
 ### 判定范围：戴着就生效，不代劳加槽
 
 本模组只做一件事：把「是不是玩家」这一条拿掉。判定从 `instanceof Player`（或 `Player` 专用的 mixin）放宽成「**饰品栏里找得到这件饰品**」，对玩家、对 TBF 收录的生物用同一套查询：
@@ -134,7 +163,8 @@ CuriosApi.getCuriosInventory(wearer).map(h -> h.isEquipped(item)).orElse(false) 
 - 手册：`LivingIncomingDamageEvent` + `EntityTickEvent.Pre`（攻速/移速）；
 - 腰带：`LivingDamageEvent.Pre`（伤害、领袖减伤）、`LivingDamageEvent.Post`（经验）、`LivingDeathEvent`（宠物骨）；
 - 宠物骨：TBF 的 `PetStoredDeathEvent`（掉骨 + 复活锁）、`PlayerInteractEvent.RightClickItem`（改用 TBF 复活）、`LivingDeathEvent`（宠物击杀充能）；
-- Dream Relics：`LivingIncomingDamageEvent`（王室之冠的替换、护甲穿透、其余饰品）、`EntityTickEvent.Pre`（王室之冠的体型修饰符）、`LivingBreatheEvent`、`LivingChangeTargetEvent`、`MobEffectEvent.Applicable`。
+- Dream Relics：`LivingIncomingDamageEvent`（王室之冠的替换、护甲穿透、其余饰品）、`EntityTickEvent.Pre`（王室之冠的体型修饰符）、`LivingBreatheEvent`、`LivingChangeTargetEvent`、`MobEffectEvent.Applicable`；
+- Echo Warrior：不新增事件、不 Mixin，只在伙伴判定 `TbfPets.isCompanionOf` 里加一条「实体是否实现 `EchoWarriorEntity` 且控制者是该玩家」的接口查询（反射，无编译期依赖）。
 
 「只对玩家生效」的饰品是直接把原方法体照抄、只把佩戴者从玩家放宽成任意生物，不做「先除回再重算」那一步 —— 这些效果对宠物本来就没结算过。
 
@@ -149,6 +179,7 @@ CuriosApi.getCuriosInventory(wearer).map(h -> h.isEquipped(item)).orElse(false) 
 | 只有 EL+ | 血腥狩猎手册（伤害 + 攻速/移速） |
 | 只有 Relics | 猎手腰带（伤害、领袖减伤、兽群经验）+ 宠物骨整套机制 |
 | 只有 Dream Relics | 王室之冠改判定 + 只对玩家生效的饰品 |
+| 另装 Echo Warrior | 英灵额外吃手册/腰带/王冠的数值效果（`enableEchoWarrior`） |
 | 想装几个装几个 | 各自对应部分同时生效 |
 | 都没装 | 模组正常加载但什么都不做，日志里给一条 warning |
 
@@ -177,5 +208,6 @@ CuriosApi.getCuriosInventory(wearer).map(h -> h.isEquipped(item)).orElse(false) 
 - `enablePetBoneCompat`：宠物骨整条链路改走 TBF（掉骨 / 用骨头触发 TBF 复活 / 掉骨期间禁止 TBF 复活 / TBF 宠物击杀充能），默认开
 - `enableDreamRelics`：Dream Relics 联动总开关（王室之冠 + 只对玩家生效的饰品）
 - `enableDreamRelicsCrown`：王室之冠的判定改写（减伤、增伤、体型；`replaceVanillaRule` 对它同样有效）
+- `enableEchoWarrior`：把 Echo Warrior 的英灵算作召唤者的伙伴（只影响数值类效果；宠物骨/复活锁/TBF 治疗不受影响）
 - `ownerCacheSeconds`：TBF 记录缓存时间
 - `debug`：打印每次伤害调整

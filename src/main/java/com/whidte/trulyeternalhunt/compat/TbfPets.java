@@ -22,6 +22,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * That file is the authoritative "collected by TBF, owned by this player" marker, and it also
  * works for pets whose entity class does not implement {@link OwnableEntity} (zombies, summons,
  * modded mobs without an owner field...).</p>
+ *
+ * <p>Echo Warrior heroes are the one exception: TBF only keeps a display mirror for them, keyed by
+ * the binding entry id rather than the entity UUID, so {@link #isCompanionOf} also asks
+ * {@link EchoWarriorCompat} for the current controller. {@link #isTbfPetOf} stays strict and must
+ * stay that way for anything that assumes TBF owns the pet's lifecycle.</p>
  */
 public final class TbfPets {
     private record CachedOwner(UUID ownerId, long expiresAt) {
@@ -34,6 +39,21 @@ public final class TbfPets {
     private static final Map<UUID, CachedRecord> RECORD_CACHE = new ConcurrentHashMap<>();
 
     private TbfPets() {
+    }
+
+    /**
+     * Wider "counts as this player's companion" check for the numeric integrations.
+     *
+     * <p>Strictly TBF records first, then Echo Warrior's own controller binding. Echo Warrior keeps
+     * its heroes outside TBF's ownership model (TBF only stores a display mirror whose file name is
+     * the binding entry id, not the live entity UUID), so the file lookup below can never see them;
+     * {@link EchoWarriorCompat} recognises them through Echo Warrior's public interface instead.</p>
+     *
+     * <p>Do <em>not</em> use this for the pet bone / revive-lock paths: those depend on TBF owning
+     * the pet's lifecycle, which Echo Warrior heroes do not.</p>
+     */
+    public static boolean isCompanionOf(ServerPlayer player, Entity pet) {
+        return EchoWarriorCompat.isPetOf(player, pet) || isTbfPetOf(player, pet);
     }
 
     /** Cached "is this pet recorded by TBF under that player" check. */
@@ -60,19 +80,25 @@ public final class TbfPets {
     /**
      * Finds the online player that owns this pet.
      *
-     * <p>Vanilla / modded {@link OwnableEntity} pets are resolved directly. For TBF pets that do
-     * not expose their owner on the entity, the owner is recovered from the pet record directory
-     * and cached for a few seconds.</p>
+     * <p>Vanilla / modded {@link OwnableEntity} pets are resolved directly; Echo Warrior heroes fall
+     * back to their own controller interface. For TBF pets that do not expose their owner on the
+     * entity, the owner is recovered from the pet record directory and cached for a few seconds.</p>
      */
     @Nullable
     public static ServerPlayer findOwner(ServerLevel level, Entity pet) {
+        UUID ownerId = null;
         if (pet instanceof OwnableEntity ownable) {
-            UUID ownerId = ownable.getOwnerUUID();
-            if (ownerId != null) {
-                ServerPlayer online = level.getServer().getPlayerList().getPlayer(ownerId);
-                if (online != null) {
-                    return online;
-                }
+            ownerId = ownable.getOwnerUUID();
+        }
+        if (ownerId == null) {
+            // Echo Warrior heroes expose their controller through their own interface even when the
+            // vanilla owner field is empty for the current generation.
+            ownerId = EchoWarriorCompat.ownerUuidOf(pet);
+        }
+        if (ownerId != null) {
+            ServerPlayer online = level.getServer().getPlayerList().getPlayer(ownerId);
+            if (online != null) {
+                return online;
             }
         }
         if (!trulybestfriends.isTrackedPet(pet.getUUID())) {
