@@ -2,10 +2,10 @@
 
 让宠物类物品的加成改用 **Truly Best Friends（TBF，下称真正永恒的伙伴）** 的收录记录来判定「谁算我的宠物」。
 
-- 1.20.1 / Forge：`enigmaticaddons:sanguinary_handbook`（Enigmatic Addons 1.2.6+，可选）、`relics:hunter_belt`（Relics 0.8.0+，可选）、`dream_relics:royal_crown` 等（Dream Relics 1.0.3+，可选）
+- 1.20.1 / Forge：`enigmaticaddons:sanguinary_handbook`（Enigmatic Addons 1.2.6+，可选）、`relics:hunter_belt`（Relics 0.8.0+，可选）、`dream_relics:royal_crown` 等（Dream Relics 1.0.3+，可选）、Echo Warrior 的英灵（`echo_warrior`，可选，只做数值）
 - 1.21.1 / NeoForge 版本在 `1.21.1` 分支。
 
-三个联动目标都是**可选**且互相独立的，只装其中之一时只有对应的那部分生效；都装上就三部分同时生效。唯一的硬前置是 Truly Best Friends（TBF）。
+四个联动目标都是**可选**且互相独立的，只装其中之一时只有对应的那部分生效；都装上就四部分同时生效。Echo Warrior 是第四条独立线路，只管数值，见下文。唯一的硬前置是 Truly Best Friends（TBF）。
 
 ## 血腥狩猎手册
 
@@ -77,6 +77,34 @@
 
 音效与粒子照旧省略，它们只影响观感。
 
+## Echo Warrior（只做数值）
+
+安装 Echo Warrior（`echo_warrior`，1.20.1 / Forge）后可选启用，开关 `enableEchoWarrior`（默认开）。它把**英灵算作召唤者的伙伴**，仅限数值类效果：
+
+| 效果 | 是否对英灵生效 |
+| --- | --- |
+| 血腥狩猎手册：宠物攻击伤害、攻速/移速 | 是 |
+| 猎手腰带：训练伤害倍率、训练经验 | 是 |
+| 王室之冠：减伤、增伤 | 是 |
+| 宠物骨 / TBF 复活 | 不涉及（1.20.1 的 Relics 没有这条链路，本模组的宠物骨适配也只在 1.21.1 分支） |
+
+### 为什么不用 TBF 记录判定
+
+英灵在 TBF 列表里是**展示镜像**，不是 TBF 拥有的宠物：
+
+- 镜像文件是 `<world>/trulybestfriends/<主人UUID>/<entryId>.nbt`，`entryId` 由「召唤器 + 遗物」的绑定推导，**不是**活体实体的 UUID；英灵每次召唤/重建都会换实体 UUID；
+- Echo Warrior 的生命周期（燃料、绑定代次、遣散、重新召唤）才是权威，TBF 只负责显示；
+- Echo Warrior 显式拒绝 TBF 用快照重建英灵，并禁用 TBF 对英灵的治疗。
+
+所以本模组不用文件判定，而是直接看 Echo Warrior 自己的公开接口（`EchoWarriorEntity1201`，1.20.1 在 `compat.entity` 包里带版本后缀）：实体实现了这个接口、且当前控制者是该玩家，就算该玩家的伙伴。**没有编译期依赖**（按版本探测几个接口名，不需要把 Echo Warrior 的 jar 放进 `libs/`），也没有 Mixin；接口名全都探测不到时，退回「`echo_warrior:*_echo` + 有主人」的兜底。
+
+### 两点要知道
+
+- **归属看 Echo Warrior 的绑定，不看 TBF 列表。** 在 TBF 里「取消追踪」一个英灵，不会关掉这些加成；只有解除绑定/换控制者才会。
+- **和 1.21.1 的差别**：1.20.1 的 Relics 腰带没有领袖减伤与宠物骨，手册也只给移速/攻速那一层，所以这里没有「掉骨/复活锁」要回避；英灵死亡与重召完全按 Echo Warrior 自己的规则。
+
+一个顺带修复：1.20.1 的英灵实体本身是 `TamableAnimal` 且主人就是召唤者，所以猎手腰带与王室之冠的**原版**判定本来覆盖它。默认 `replaceVanillaRule=true` 会把这份加成「除回去」之后按新规则重算，而在加入这条兼容之前新规则认不出英灵 —— 表现为「装了本模组，英灵反而没加成了」。现在它们重新走「除回 + 按新规则重算」，数值与原来一致。
+
 ### 判定范围：戴着就生效，不代劳加槽
 
 本模组只做一件事：把「是不是玩家」这一条拿掉。判定从 `instanceof Player`（或 `Player` 专用的 mixin）放宽成「**饰品栏里找得到这件饰品**」，对玩家、对 TBF 收录的生物用同一套查询：
@@ -111,7 +139,8 @@ CuriosApi.getCuriosInventory(wearer).resolve().map(h -> h.isEquipped(item)).orEl
 - 在 `LivingHurtEvent` 的 `HIGHEST` 阶段精确复刻原版判定与倍率；
 - 在 `LOWEST` 阶段把原版贡献除回去，再按 TBF 规则重新施加；
 - 在实体 tick 的 `LOWEST` 阶段对速度/攻速修饰符做同样的替换；
-- Dream Relics 的「只对玩家生效」饰品直接把原方法体照抄，只把佩戴者从玩家放宽成任意生物（与神秘遗物饰品层同一套做法）。
+- Dream Relics 的「只对玩家生效」饰品直接把原方法体照抄，只把佩戴者从玩家放宽成任意生物（与神秘遗物饰品层同一套做法）；
+- Echo Warrior 不新增事件、不 Mixin，只在伙伴判定 `TbfPets.isCompanionOf` 里加一条「实体是否实现 `EchoWarriorEntity1201` 且控制者是该玩家」的接口查询（反射，无编译期依赖）。
 
 这样既不会叠加两次，也不会误删其它模组的伤害修改。
 
@@ -124,6 +153,7 @@ CuriosApi.getCuriosInventory(wearer).resolve().map(h -> h.isEquipped(item)).orEl
 | 只有 Enigmatic Addons | 血腥狩猎手册（伤害 + 攻速/移速） |
 | 只有 Relics | 猎手腰带（伤害 + 训练经验） |
 | 只有 Dream Relics | 王室之冠改判定 + 只对玩家生效的饰品 |
+| 另装 Echo Warrior | 英灵额外吃手册/腰带/王冠的数值效果（`enableEchoWarrior`） |
 | 想装几个装几个 | 各自对应部分同时生效 |
 | 都没装 | 模组正常加载但什么都不做，日志里给一条 warning |
 
@@ -148,5 +178,6 @@ CuriosApi.getCuriosInventory(wearer).resolve().map(h -> h.isEquipped(item)).orEl
 - `enableCurioPetCompat`：神秘遗物 / 扩展的饰品对 TBF 生物生效
 - `enableDreamRelics`：Dream Relics 联动总开关（王室之冠 + 只对玩家生效的饰品）
 - `enableDreamRelicsCrown`：王室之冠的判定改写（`replaceVanillaRule` 对它同样有效）
+- `enableEchoWarrior`：把 Echo Warrior 的英灵算作召唤者的伙伴（只影响数值类效果）
 - `ownerCacheSeconds`：TBF 记录缓存时间
 - `debug`：打印每次伤害调整

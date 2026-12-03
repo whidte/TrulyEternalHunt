@@ -62,6 +62,16 @@ public final class Config {
                     "are merely added on top.")
             .define("enableDreamRelicsCrown", true);
 
+    public static final ForgeConfigSpec.BooleanValue ENABLE_ECHO_WARRIOR = BUILDER
+            .comment("Treat Echo Warrior's summoned heroes as the summoning player's companions",
+                    "(only active when echo_warrior is installed).",
+                    "Covers numbers only: the handbook's pet damage and speed, the hunter belt's",
+                    "damage and experience, and the Royal Crown's damage reduction / boost.",
+                    "Echo Warrior heroes never touch pet bones or TBF's revive.",
+                    "Ownership follows Echo Warrior's binding, not the TBF list: untracking a hero in",
+                    "TBF does not disable these bonuses.")
+            .define("enableEchoWarrior", true);
+
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private Config() {

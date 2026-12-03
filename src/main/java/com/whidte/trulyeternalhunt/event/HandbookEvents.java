@@ -7,7 +7,6 @@ import com.whidte.trulyeternalhunt.config.Config;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -72,8 +71,10 @@ public final class HandbookEvents {
         if (owner == null || !HandbookCompat.qualifies(owner, attacker)) {
             return;
         }
-        if (!replace && attacker instanceof OwnableEntity) {
-            // Additive mode: the vanilla rule already covered this pet.
+        if (!replace && factor != null) {
+            // Additive mode: the original handler really did apply its multiplier to this hit.
+            // (Checking the captured factor instead of "attacker is OwnableEntity" keeps this correct
+            // for pets the original silently missed.)
             return;
         }
         float before = event.getAmount();

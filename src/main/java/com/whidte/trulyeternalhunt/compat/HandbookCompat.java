@@ -80,9 +80,12 @@ public final class HandbookCompat {
         return multiplier(owner);
     }
 
-    /** New rule: the pet must be recorded by TBF under this player, and the player side conditions still apply. */
+    /**
+     * New rule: the pet must be recorded by TBF under this player (or be one of Echo Warrior's
+     * heroes, which TBF only mirrors), and the player side conditions still apply.
+     */
     public static boolean qualifies(ServerPlayer owner, LivingEntity pet) {
-        return TbfPets.isTbfPetOf(owner, pet)
+        return TbfPets.isCompanionOf(owner, pet)
                 && ownerSideConditions(owner, pet)
                 && hasHandbook(owner);
     }

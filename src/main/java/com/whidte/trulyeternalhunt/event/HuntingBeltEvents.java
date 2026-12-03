@@ -71,7 +71,7 @@ public final class HuntingBeltEvents {
             return;
         }
         ServerPlayer owner = TbfPets.findOwner(level, pet);
-        if (owner == null || !TbfPets.isTbfPetOf(owner, pet)) {
+        if (owner == null || !TbfPets.isCompanionOf(owner, pet)) {
             return;
         }
         if (!replace && HunterBeltCompat.originalCovers(owner, pet)) {

@@ -8,10 +8,12 @@ version="${mod_version}"
 displayName="真正永恒的伙伴：饰品宠物兼容"
 authors="whidte"
 description='''让宠物类物品改为依据 Truly Best Friends（TBF）的宠物记录来判定。
-三个联动目标都是可选的，可以只装其中任意几个：
+四个联动目标都是可选的，可以只装其中任意几个：
 - 血腥狩猎手册（安装 Enigmatic Legacy / Enigmatic Addons 时生效）：只有被 TBF 收录、且主人是该玩家的宠物，才能获得手册的宠物攻击伤害与速度加成；
 - Relics 猎手腰带（安装 Relics 时生效）：伤害加成与腰带经验也改按 TBF 记录判定；
-- Dream Relics（安装 Dream Relics 时生效）：只对玩家生效的饰品改为对 TBF 收录的生物同样生效，王室之冠的判定从「驯服的生物」改为「当前佩戴玩家的 TBF 收录生物」。'''
+- Dream Relics（安装 Dream Relics 时生效）：只对玩家生效的饰品改为对 TBF 收录的生物同样生效，王室之冠的判定从「驯服的生物」改为「当前佩戴玩家的 TBF 收录生物」；
+- Echo Warrior（安装 Echo Warrior 时生效）：英灵算作召唤者的伙伴，只吃手册、腰带与王冠的数值效果；
+  宠物骨与 TBF 复活不适用于英灵。'''
 
 [[dependencies.trulyeternalhunt]]
     modId="forge"
@@ -66,5 +68,14 @@ description='''让宠物类物品改为依据 Truly Best Friends（TBF）的宠�
     modId="dream_relics"
     mandatory=false
     versionRange="[1.0.3,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Numeric-only soft integration: Echo Warrior's summoned heroes count as companions for damage-style
+# effects. Never used for pet bones or TBF's revive, which need TBF to own the pet's lifecycle.
+[[dependencies.trulyeternalhunt]]
+    modId="echo_warrior"
+    mandatory=false
+    versionRange="[0,)"
     ordering="AFTER"
     side="BOTH"

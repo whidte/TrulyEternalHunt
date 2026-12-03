@@ -101,9 +101,10 @@ public final class DreamRelicsCompat {
                 && wearsCrown(owner);
     }
 
-    /** New rule: the creature is recorded by TBF under the player who currently wears the crown. */
+    /** New rule: the creature is recorded by TBF under the player who wears the crown (or is one of
+     * that player's Echo Warrior heroes, which TBF only mirrors). */
     public static boolean crownApplies(ServerPlayer owner, LivingEntity pet) {
-        return TbfPets.isTbfPetOf(owner, pet) && wearsCrown(owner);
+        return TbfPets.isCompanionOf(owner, pet) && wearsCrown(owner);
     }
 
     // ------------------------------------------------- astral necklace (armour)
